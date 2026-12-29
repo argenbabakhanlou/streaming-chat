@@ -4,12 +4,14 @@ import { ChatInput } from "@/components/chat-input";
 
 function setup(isBusy = false) {
   const onSend = jest.fn();
-  render(<ChatInput onSend={onSend} isBusy={isBusy} />);
+  const onStop = jest.fn();
+  render(<ChatInput onSend={onSend} onStop={onStop} isBusy={isBusy} />);
   return {
     onSend,
+    onStop,
     user: userEvent.setup(),
     input: screen.getByLabelText("Your message"),
-    button: screen.getByRole("button", { name: "Send" }),
+    button: screen.getByRole("button"),
   };
 }
 
@@ -42,13 +44,22 @@ describe("ChatInput", () => {
   });
 
   it("blocks sending while busy, but keeps the draft and the focus", async () => {
-    const { user, input, button, onSend } = setup(true);
+    const { user, input, onSend } = setup(true);
 
     await user.type(input, "My next question{Enter}");
 
-    expect(button).toBeDisabled();
     expect(onSend).not.toHaveBeenCalled();
     expect(input).toHaveValue("My next question");
+    expect(input).toHaveFocus();
+  });
+
+  it("swaps Send for Stop while busy, and puts the focus back in the box", async () => {
+    const { user, input, button, onStop } = setup(true);
+
+    expect(button).toHaveAccessibleName("Stop");
+    await user.click(button);
+
+    expect(onStop).toHaveBeenCalledTimes(1);
     expect(input).toHaveFocus();
   });
 });

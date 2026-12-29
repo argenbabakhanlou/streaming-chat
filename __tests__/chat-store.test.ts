@@ -79,4 +79,48 @@ describe("chat store", () => {
     expect(contents().at(-1)?.content).toBe("Half an ans");
     expect(store()).toMatchObject({ status: "error", error: "rate_limited", request: null });
   });
+
+  it("stops an answer, keeps the text so far and ignores anything that arrives late", async () => {
+    let signal: AbortSignal | undefined;
+    mockStreamChat.mockImplementation(async function* (_messages, requestSignal) {
+      signal = requestSignal;
+      yield "Before the stop";
+      store().stop();
+      yield " and after it";
+    });
+
+    await store().sendMessage("Hi");
+
+    expect(signal?.aborted).toBe(true);
+    expect(contents().at(-1)?.content).toBe("Before the stop");
+    expect(store()).toMatchObject({ status: "idle", error: null, request: null });
+  });
+
+  it("doesn't treat the cancelled request as an error", async () => {
+    mockStreamChat.mockImplementation(async function* () {
+      yield "Hello";
+      store().stop();
+      throw new DOMException("Aborted", "AbortError");
+    });
+
+    await store().sendMessage("Hi");
+
+    expect(store()).toMatchObject({ status: "idle", error: null });
+  });
+
+  it("swaps the last answer for a new one when regenerating", async () => {
+    store().addMessage({ role: "user", content: "Hi" });
+    store().addMessage({ role: "assistant", content: "Old answer" });
+    mockStreamChat.mockImplementation(async function* () {
+      yield "New answer";
+    });
+
+    await store().regenerate();
+
+    expect(mockStreamChat.mock.calls[0][0]).toEqual([{ role: "user", content: "Hi" }]);
+    expect(contents()).toEqual([
+      { role: "user", content: "Hi" },
+      { role: "assistant", content: "New answer" },
+    ]);
+  });
 });

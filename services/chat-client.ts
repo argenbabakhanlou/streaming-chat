@@ -23,15 +23,24 @@ export async function* streamChat(
     schema: uiMessageChunkSchema,
   }).getReader();
 
+  let hasText = false;
+
   while (true) {
     const { done, value: event } = await reader.read();
 
     // A complete reply always ends with a "finish" event, so getting here means we were cut off.
     if (done || !event.success) throw new ChatError("unavailable");
 
-    if (event.value.type === "text-delta") yield event.value.delta;
+    if (event.value.type === "text-delta") {
+      hasText = true;
+      yield event.value.delta;
+    }
     if (event.value.type === "error") throw new ChatError(toErrorCode(event.value.errorText));
-    if (event.value.type === "finish") return;
+    if (event.value.type === "finish") {
+      // The AI can spend its whole allowance thinking and never get round to answering.
+      if (!hasText) throw new ChatError("unavailable");
+      return;
+    }
   }
 }
 

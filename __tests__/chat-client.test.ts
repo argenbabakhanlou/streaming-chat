@@ -40,6 +40,12 @@ describe("streamChat", () => {
     expect(await collect()).toEqual({ chunks: ["Hel"], error: new ChatError("rate_limited") });
   });
 
+  it("treats an answer with no text in it as a failure", async () => {
+    respondWith({ type: "start" }, { type: "finish" });
+
+    expect(await collect()).toEqual({ chunks: [], error: new ChatError("unavailable") });
+  });
+
   it("treats a stream that stops early as a failure", async () => {
     respondWith(text("Hel"));
 
