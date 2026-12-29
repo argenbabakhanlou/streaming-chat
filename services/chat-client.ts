@@ -13,6 +13,9 @@ export async function* streamChat(
     signal,
   });
 
+  // Our own API reports limits inside the stream. A plain 429 is Vercel's firewall slowing
+  // someone down before they reach us.
+  if (response.status === 429) throw new ChatError("rate_limited");
   if (!response.ok || !response.body) {
     throw new ChatError(response.status === 400 ? "invalid_request" : "unavailable");
   }

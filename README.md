@@ -4,6 +4,8 @@
 
 A chat assistant that drafts simple contract clauses and explains existing ones in plain English. Ask it for a confidentiality clause for a freelance contract, or paste in a termination clause and find out what it means.
 
+**[Try the live demo](https://streaming-chat-app-six.vercel.app/)**
+
 It's a portfolio demo. What it writes is general information, not legal advice.
 
 <img src="docs/desktop.png" alt="The app on a desktop, showing a drafted confidentiality clause with a short explanation below it" width="620"> <img src="docs/phone.png" alt="The app on a phone in dark mode, showing a drafted late payment clause" width="220">

@@ -52,6 +52,12 @@ describe("streamChat", () => {
     expect(await collect()).toEqual({ chunks: ["Hel"], error: new ChatError("unavailable") });
   });
 
+  it("recognises when the firewall is limiting someone", async () => {
+    mockFetch.mockResolvedValue(new Response("Too many requests", { status: 429 }));
+
+    expect(await collect()).toEqual({ chunks: [], error: new ChatError("rate_limited") });
+  });
+
   it("fails when the server turns the request down", async () => {
     mockFetch.mockResolvedValue(Response.json({ error: "invalid_request" }, { status: 400 }));
 
