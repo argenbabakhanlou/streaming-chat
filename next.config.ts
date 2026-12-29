@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   // Next writes its own AGENTS.md on every `next dev` unless we opt out of both of these.
   agentRules: false,
   experimental: {
