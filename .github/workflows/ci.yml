@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# The workflow only reads the code, so don't hand it anything more than that.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # Still run these if lint fails, so one push shows everything that needs fixing.
+      - run: npm run typecheck
+        if: ${{ !cancelled() }}
+      - run: npm test
+        if: ${{ !cancelled() }}
