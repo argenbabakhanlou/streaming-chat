@@ -37,42 +37,52 @@ export function ChatInput({ onSend, onStop, isBusy }: ChatInputProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-end gap-2 p-4">
+    <form onSubmit={handleSubmit} className="mx-auto w-full max-w-3xl px-4 pt-2 pb-3">
       <label htmlFor="message" className="sr-only">
         Your message
       </label>
-      {/* Stays enabled while an answer streams in. Disabling it would lose the user's focus and
-          close the keyboard on phones, so we only block sending. */}
-      <textarea
-        ref={inputRef}
-        id="message"
-        rows={1}
-        value={draft}
-        maxLength={MAX_MESSAGE_LENGTH}
-        placeholder="Ask about a contract clause"
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={handleKeyDown}
-        className="field-sizing-content max-h-40 min-h-12 flex-1 resize-none rounded-xl border border-foreground/50 px-4 py-3"
-      />
-      {isBusy ? (
-        <button
-          key="stop"
-          type="button"
-          onClick={handleStop}
-          className="h-12 w-20 rounded-xl border border-foreground/50 font-medium"
-        >
-          Stop
-        </button>
-      ) : (
-        <button
-          key="send"
-          type="submit"
-          disabled={!canSend}
-          className="h-12 w-20 rounded-xl bg-foreground font-medium text-background disabled:opacity-50"
-        >
-          Send
-        </button>
-      )}
+      <div className="flex items-end gap-2">
+        {/* Stays enabled while an answer streams in. Disabling it would lose the user's focus and
+            close the keyboard on phones, so we only block sending. */}
+        <textarea
+          ref={inputRef}
+          id="message"
+          rows={1}
+          value={draft}
+          maxLength={MAX_MESSAGE_LENGTH}
+          placeholder="Ask about a contract clause"
+          aria-describedby="message-hint"
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={handleKeyDown}
+          className="field-sizing-content max-h-40 min-h-12 flex-1 resize-none rounded-xl border border-border bg-surface px-4 py-[0.6875rem] placeholder:text-muted"
+        />
+        {isBusy ? (
+          <button
+            key="stop"
+            type="button"
+            onClick={handleStop}
+            className="h-12 w-20 rounded-xl border border-border bg-surface font-medium hover:border-accent"
+          >
+            Stop
+          </button>
+        ) : (
+          <button
+            key="send"
+            type="submit"
+            disabled={!canSend}
+            className="h-12 w-20 rounded-xl bg-accent font-medium text-on-accent disabled:bg-bubble disabled:text-muted"
+          >
+            Send
+          </button>
+        )}
+      </div>
+      <p id="message-hint" className="mt-2 text-xs text-muted">
+        General information, not legal advice.
+        <span className="hidden sm:inline">
+          {" "}
+          Enter to send, Shift+Enter for a new line, Esc to stop.
+        </span>
+      </p>
     </form>
   );
 }

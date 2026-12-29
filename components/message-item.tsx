@@ -6,17 +6,22 @@ import { Markdown } from "./markdown";
 export const MessageItem = memo(function MessageItem({ role, content }: ChatMessage) {
   if (role === "user") {
     return (
-      <li className="max-w-[85%] self-end rounded-2xl bg-foreground/10 px-4 py-2 wrap-anywhere whitespace-pre-wrap">
+      <li className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-bubble px-4 py-2.5 wrap-anywhere whitespace-pre-wrap">
         <span className="sr-only">You said: </span>
         {content}
       </li>
     );
   }
 
+  // The minimum height holds a few lines open, so the first words have somewhere to land.
   return (
-    <li className="wrap-anywhere">
+    <li className="min-h-24 wrap-anywhere">
       <span className="sr-only">Assistant said: </span>
-      <Markdown>{content}</Markdown>
+      {content ? (
+        <Markdown>{content}</Markdown>
+      ) : (
+        <p className="leading-7 text-muted motion-safe:animate-pulse">Thinking…</p>
+      )}
     </li>
   );
 });

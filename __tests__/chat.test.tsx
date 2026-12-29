@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Home from "@/app/page";
 import { ChatError } from "@/lib/chat";
@@ -126,5 +126,59 @@ describe("Chat", () => {
     await ask("Hi");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("free limit");
+  });
+
+  it("announces when an answer starts and finishes, but not the words in between", async () => {
+    const finish = answerSlowly("Both parties");
+    render(<Home />);
+    const announcer = screen.getByRole("status");
+    expect(announcer).toBeEmptyDOMElement();
+
+    await userEvent.type(screen.getByLabelText("Your message"), "Hi{Enter}");
+    await screen.findByText("Both parties");
+    expect(announcer).toHaveTextContent(/^Writing an answer\.$/);
+
+    await finish();
+    expect(announcer).toHaveTextContent(/^Answer finished\.$/);
+  });
+
+  it("announces when an answer is stopped", async () => {
+    answerSlowly("Both parties");
+    const user = await ask("Hi");
+    await screen.findByText("Both parties");
+
+    await user.click(button("Stop")!);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Answer stopped.");
+  });
+
+  it("leaves you where you are when you scroll up, and offers a way back down", async () => {
+    answerSlowly("Both parties");
+    const user = await ask("Hi");
+    await screen.findByText("Both parties");
+    const conversation = screen.getByRole("region", { name: "Conversation" });
+    // jsdom reports every size as 0, so pretend this is a long chat in a short window.
+    Object.defineProperties(conversation, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { value: 200 },
+    });
+    const scrollTo = (top: number) => {
+      conversation.scrollTop = top;
+      fireEvent.scroll(conversation);
+    };
+
+    scrollTo(800);
+    scrollTo(300);
+    expect(button("New messages")).not.toBeInTheDocument();
+
+    act(() => useChatStore.getState().appendChunk(" agree"));
+    expect(conversation.scrollTop).toBe(300);
+    await user.click(button("New messages")!);
+    // The browser caps this at 800, but jsdom doesn't know to.
+    expect(conversation.scrollTop).toBe(1000);
+    fireEvent.scroll(conversation);
+
+    expect(button("New messages")).not.toBeInTheDocument();
+    expect(conversation).toHaveFocus();
   });
 });

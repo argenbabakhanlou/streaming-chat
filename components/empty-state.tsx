@@ -16,26 +16,28 @@ const EXAMPLES = [
 
 export function EmptyState({ onPick }: { onPick: (prompt: string) => void }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col justify-center gap-6 overflow-y-auto p-4">
-      <div>
-        <h2 className="text-2xl font-semibold">What do you need help with?</h2>
-        <p className="mt-2">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <div className="mx-auto my-auto w-full max-w-3xl px-4 py-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+          What do you need help with?
+        </h2>
+        <p className="mt-2 text-muted">
           I can draft simple contract clauses, or explain ones you already have.
         </p>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+          {EXAMPLES.map(({ label, prompt }) => (
+            <li key={label}>
+              <button
+                type="button"
+                onClick={() => onPick(prompt)}
+                className="h-full w-full rounded-xl border border-border bg-surface px-4 py-3 text-left hover:border-accent hover:bg-bubble"
+              >
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="flex flex-col gap-3">
-        {EXAMPLES.map(({ label, prompt }) => (
-          <li key={label}>
-            <button
-              type="button"
-              onClick={() => onPick(prompt)}
-              className="w-full rounded-xl border border-foreground/50 px-4 py-3 text-left hover:bg-foreground/5"
-            >
-              {label}
-            </button>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

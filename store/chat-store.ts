@@ -5,7 +5,7 @@ import { streamChat } from "@/services/chat-client";
 export type Message = ChatMessage & { id: string };
 
 // "waiting" is the gap between sending a question and the first word of the answer.
-export type ChatStatus = "idle" | "waiting" | "streaming" | "error";
+export type ChatStatus = "idle" | "waiting" | "streaming" | "finished" | "stopped" | "error";
 
 type ChatState = {
   messages: Message[];
@@ -34,7 +34,7 @@ export const useChatStore = create<ChatState>()((set, get) => {
         if (!isCurrent()) return;
         get().appendChunk(chunk);
       }
-      if (isCurrent()) set({ request: null, status: "idle" });
+      if (isCurrent()) set({ request: null, status: "finished" });
     } catch (error) {
       if (!isCurrent()) return;
       const code = error instanceof ChatError ? error.code : "unavailable";
@@ -77,7 +77,7 @@ export const useChatStore = create<ChatState>()((set, get) => {
       if (!request) return;
 
       request.abort();
-      set({ request: null, status: "idle" });
+      set({ request: null, status: "stopped" });
     },
 
     // Also what Retry uses. Both mean "drop the last answer, if there is one, and ask again".

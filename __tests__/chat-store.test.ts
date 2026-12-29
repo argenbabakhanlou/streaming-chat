@@ -38,7 +38,7 @@ describe("chat store", () => {
     expect(store().status).toBe("streaming");
   });
 
-  it("goes from waiting to streaming to idle as an answer arrives", async () => {
+  it("goes from waiting to streaming to finished as an answer arrives", async () => {
     const statuses: string[] = [];
     mockStreamChat.mockImplementation(async function* () {
       statuses.push(store().status);
@@ -49,7 +49,7 @@ describe("chat store", () => {
     await store().sendMessage("  Hi  ");
 
     expect(statuses).toEqual(["waiting", "streaming"]);
-    expect(store()).toMatchObject({ status: "idle", request: null });
+    expect(store()).toMatchObject({ status: "finished", request: null });
     expect(mockStreamChat.mock.calls[0][0]).toEqual([{ role: "user", content: "Hi" }]);
   });
 
@@ -93,7 +93,7 @@ describe("chat store", () => {
 
     expect(signal?.aborted).toBe(true);
     expect(contents().at(-1)?.content).toBe("Before the stop");
-    expect(store()).toMatchObject({ status: "idle", error: null, request: null });
+    expect(store()).toMatchObject({ status: "stopped", error: null, request: null });
   });
 
   it("doesn't treat the cancelled request as an error", async () => {
@@ -105,7 +105,7 @@ describe("chat store", () => {
 
     await store().sendMessage("Hi");
 
-    expect(store()).toMatchObject({ status: "idle", error: null });
+    expect(store()).toMatchObject({ status: "stopped", error: null });
   });
 
   it("swaps the last answer for a new one when regenerating", async () => {

@@ -15,13 +15,13 @@ export function ErrorMessage({ code, onRetry }: ErrorMessageProps) {
   return (
     <div
       role="alert"
-      className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-700 px-4 py-3 dark:border-red-400"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-surface px-4 py-3"
     >
       <p>{ERROR_TEXT[code]}</p>
       <button
         type="button"
         onClick={onRetry}
-        className="rounded-lg border border-foreground/50 px-4 py-2 font-medium"
+        className="h-11 rounded-lg border border-border px-4 font-medium hover:border-accent"
       >
         Retry
       </button>
