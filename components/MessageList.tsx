@@ -2,8 +2,8 @@ import { useLayoutEffect } from "react";
 import { useAutoScroll } from "@/hooks/use-auto-scroll";
 import type { ChatErrorCode } from "@/lib/chat";
 import type { ChatStatus, Message } from "@/store/chat-store";
-import { ErrorMessage } from "./error-message";
-import { MessageItem } from "./message-item";
+import { ErrorMessage } from "./ErrorMessage";
+import { MessageItem } from "./MessageItem";
 
 type MessageListProps = {
   messages: Message[];

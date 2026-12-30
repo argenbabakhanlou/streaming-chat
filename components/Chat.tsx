@@ -2,10 +2,10 @@
 
 import { useEffect } from "react";
 import { useChatStore } from "@/store/chat-store";
-import { ChatInput } from "./chat-input";
-import { EmptyState } from "./empty-state";
-import { MessageList } from "./message-list";
-import { StatusAnnouncer } from "./status-announcer";
+import { ChatInput } from "./ChatInput";
+import { EmptyState } from "./EmptyState";
+import { MessageList } from "./MessageList";
+import { StatusAnnouncer } from "./StatusAnnouncer";
 
 export function Chat() {
   const { messages, status, error, sendMessage, stop, regenerate } = useChatStore();

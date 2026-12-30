@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { ChatMessage } from "@/lib/chat";
-import { Markdown } from "./markdown";
+import { Markdown } from "./Markdown";
 
 // Memoised because every new chunk re-renders the list, and only the last message has changed.
 export const MessageItem = memo(function MessageItem({ role, content }: ChatMessage) {

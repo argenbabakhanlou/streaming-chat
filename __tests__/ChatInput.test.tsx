@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ChatInput } from "@/components/chat-input";
+import { ChatInput } from "@/components/ChatInput";
 
 function setup(isBusy = false) {
   const onSend = jest.fn();
